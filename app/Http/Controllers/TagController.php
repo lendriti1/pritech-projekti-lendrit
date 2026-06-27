@@ -2,31 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Issue;
+use App\Http\Requests\StoreTagRequest;
 use App\Models\Tag;
-use Illuminate\Http\Request;
 
-class IssueTagController extends Controller
+class TagController extends Controller
 {
-    public function attach(Request $request, Issue $issue)
+    public function index()
     {
-        $request->validate([
-            'tag_id' => 'required|exists:tags,id',
-        ]);
+        $tags = Tag::withCount('issues')->orderBy('name')->paginate(15);
 
-        $issue->tags()->syncWithoutDetaching([$request->tag_id]);
-
-        return response()->json([
-            'tags' => $issue->tags()->get(),
-        ]);
+        return view('tags.index', compact('tags'));
     }
 
-    public function detach(Issue $issue, Tag $tag)
+    public function store(StoreTagRequest $request)
     {
-        $issue->tags()->detach($tag->id);
+        Tag::create($request->validated());
 
-        return response()->json([
-            'tags' => $issue->tags()->get(),
-        ]);
+        return redirect()->route('tags.index')
+            ->with('success', 'Tag u krijua me sukses.');
     }
 }
